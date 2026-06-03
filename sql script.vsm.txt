@@ -1,0 +1,63 @@
+1. Find Customers with Multiple Vehicles
+
+SELECT
+    c.id,
+    c.name,
+    COUNT(v.id) AS vehicle_count
+FROM customers c
+JOIN vehicles v
+    ON c.id = v.customer_id
+GROUP BY c.id, c.name
+HAVING COUNT(v.id) > 1;
+
+
+2. Calculate Total Service Revenue
+
+SELECT
+    SUM(service_cost) AS total_service_revenue
+FROM service_requests;
+
+
+3. List Vehicles with Highest Number of Services
+
+SELECT
+    vehicle_id,
+    COUNT(*) AS total_services
+FROM service_requests
+GROUP BY vehicle_id
+ORDER BY total_services DESC;
+
+
+4. Monthly Service Report
+
+SELECT
+    strftime('%Y-%m', service_date) AS month,
+    COUNT(*) AS total_services,
+    SUM(service_cost) AS total_revenue
+FROM service_requests
+GROUP BY strftime('%Y-%m', service_date)
+ORDER BY month;
+
+
+5. Pending Service Requests
+
+SELECT *
+FROM service_requests
+WHERE status = 'Pending';
+
+
+6. Rank Customers by Total Service Spending
+
+SELECT
+    c.id,
+    c.name,
+    SUM(s.service_cost) AS total_spent,
+    RANK() OVER (
+        ORDER BY SUM(s.service_cost) DESC
+    ) AS customer_rank
+FROM customers c
+JOIN vehicles v
+    ON c.id = v.customer_id
+JOIN service_requests s
+    ON v.id = s.vehicle_id
+GROUP BY c.id, c.name;
